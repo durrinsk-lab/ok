@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#eee9ff">
+  <meta name="description" content="Милая интерактивная галерея вымышленных персонажей-фембоев.">
+  <title>♡ Femboy Garden — галерея персонажей</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f7f5ff;
+      --surface: rgba(255,255,255,.84);
+      --surface-solid: #fff;
+      --text: #302b49;
+      --muted: #827c9d;
+      --line: #e9e3fa;
+      --accent: #967be9;
+      --accent-dark: #7459ca;
+      --blue: #a9d5f7;
+      --pink: #f4cce5;
+      --shadow: 0 16px 42px rgba(94, 75, 145, .10);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 9% 8%, rgba(208,190,255,.38), transparent 28rem),
+        radial-gradient(circle at 92% 18%, rgba(183,222,255,.45), transparent 26rem),
+        var(--bg);
+      font-family: Inter, ui-rounded, "Segoe UI", system-ui, -apple-system, sans-serif;
+      transition: background .25s, color .25s;
+    }
+    body.dark {
+      color-scheme: dark;
+      --bg: #19172a;
+      --surface: rgba(39,35,61,.88);
+      --surface-solid: #27233d;
+      --text: #f4efff;
+      --muted: #b0a8c9;
+      --line: #403858;
+      --accent: #b19aff;
+      --accent-dark: #d0c0ff;
+      --blue: #547c9f;
+      --pink: #845879;
+      --shadow: 0 16px 42px rgba(0,0,0,.22);
+      background:
+        radial-gradient(circle at 9% 8%, rgba(112,83,170,.25), transparent 28rem),
+        radial-gradient(circle at 92% 18%, rgba(62,112,151,.22), transparent 26rem),
+        var(--bg);
+    }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    .page { width: min(1160px, calc(100% - 36px)); margin: 0 auto; }
+    .topbar { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:22px 0; }
+    .brand { display:flex; align-items:center; gap:10px; font-weight:900; letter-spacing:-.04em; font-size:1.15rem; }
+    .brand-mark { display:grid; place-items:center; width:36px; height:36px; border-radius:13px; color:#fff; background:linear-gradient(140deg,#ae91f4,#91c9ee); box-shadow:0 7px 18px #a28be74a; }
+    .top-actions { display:flex; align-items:center; gap:9px; }
+    .icon-btn, .soft-btn { border:1px solid var(--line); background:var(--surface); color:var(--text); border-radius:14px; padding:10px 13px; box-shadow:0 5px 15px rgba(80,65,130,.04); }
+    .icon-btn { width:42px; height:42px; display:grid; place-items:center; font-size:1.05rem; }
+    .icon-btn:hover, .soft-btn:hover { border-color:var(--accent); transform:translateY(-1px); }
+    .hero { position:relative; overflow:hidden; padding:clamp(28px,6vw,64px); border:1px solid rgba(255,255,255,.8); border-radius:30px; background:linear-gradient(115deg,rgba(230,220,255,.91),rgba(220,239,255,.88) 58%,rgba(255,232,246,.9)); box-shadow:var(--shadow); }
+    body.dark .hero { border-color:#51466f; background:linear-gradient(115deg,#393052,#293d54 58%,#493247); }
+    .hero::after { content:"✿"; position:absolute; right:6%; top:-36px; font-size:clamp(100px,18vw,220px); color:rgba(255,255,255,.42); transform:rotate(15deg); pointer-events:none; }
+    .eyebrow { display:inline-flex; align-items:center; gap:7px; color:var(--accent-dark); background:rgba(255,255,255,.55); border:1px solid rgba(255,255,255,.7); border-radius:99px; padding:7px 12px; font-size:.78rem; font-weight:800; letter-spacing:.04em; }
+    .hero h1 { position:relative; z-index:1; max-width:690px; margin:17px 0 12px; font-size:clamp(2.35rem,6vw,4.65rem); line-height:.98; letter-spacing:-.07em; }
+    .hero p { position:relative; z-index:1; max-width:570px; margin:0; color:#625b7d; line-height:1.7; font-size:1rem; }
+    body.dark .hero p { color:#dfd5f4; }
+    .hero-bottom { position:relative; z-index:1; display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin-top:25px; }
+    .primary-btn { border:0; border-radius:14px; padding:12px 18px; color:#fff; font-weight:800; background:linear-gradient(135deg,#9d80ed,#7dbce8); box-shadow:0 8px 20px rgba(132,107,216,.25); }
+    .primary-btn:hover { filter:brightness(1.04); transform:translateY(-2px); }
+    .tiny-note { color:#716a8d; font-size:.82rem; }
+    body.dark .tiny-note { color:#d0c6e6; }
+    .section-head { display:flex; align-items:end; justify-content:space-between; flex-wrap:wrap; gap:15px; margin:38px 0 16px; }
+    .section-head h2 { margin:0; font-size:1.65rem; letter-spacing:-.045em; }
+    .section-head p { margin:5px 0 0; color:var(--muted); font-size:.9rem; }
+    .count { color:var(--muted); font-size:.85rem; font-weight:700; }
+    .toolbar { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; margin:18px 0 20px; }
+    .search-wrap { position:relative; flex:1 1 240px; max-width:380px; }
+    .search-wrap span { position:absolute; left:14px; top:50%; transform:translateY(-50%); color:var(--muted); }
+    .search { width:100%; padding:12px 14px 12px 40px; border:1px solid var(--line); border-radius:14px; background:var(--surface); color:var(--text); outline:none; }
+    .search:focus { border-color:var(--accent); box-shadow:0 0 0 3px rgba(150,123,233,.14); }
+    .filters { display:flex; flex-wrap:wrap; gap:7px; }
+    .filter { padding:9px 13px; border:1px solid var(--line); border-radius:99px; background:var(--surface); color:var(--muted); font-size:.82rem; font-weight:750; }
+    .filter.active { color:#fff; background:var(--accent); border-color:var(--accent); }
+    .filter:hover { border-color:var(--accent); }
+    .grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:17px; }
+    .card { min-width:0; overflow:hidden; position:relative; border:1px solid var(--line); border-radius:22px; background:var(--surface); box-shadow:0 8px 24px rgba(94,75,145,.055); transition:transform .2s, box-shadow .2s, border-color .2s; }
+    .card:hover { transform:translateY(-5px); box-shadow:var(--shadow); border-color:#cfc0f4; }
+    .portrait { position:relative; height:190px; display:grid; place-items:center; overflow:hidden; background:var(--portrait-bg,linear-gradient(135deg,#e9dcff,#d8efff)); }
+    .portrait::before, .portrait::after { content:""; position:absolute; border-radius:50%; background:rgba(255,255,255,.28); }
+    .portrait::before { width:155px; height:155px; top:-75px; right:-25px; }
+    .portrait::after { width:95px; height:95px; bottom:-46px; left:-24px; }
+    .avatar { position:relative; z-index:1; width:140px; height:170px; filter:drop-shadow(0 10px 9px rgba(50,40,90,.14)); }
+    .favorite { position:absolute; z-index:2; right:11px; top:11px; width:36px; height:36px; border:1px solid rgba(255,255,255,.75); border-radius:50%; background:rgba(255,255,255,.72); color:#9e8ab9; font-size:1.1rem; display:grid; place-items:center; backdrop-filter:blur(8px); }
+    .favorite.on { color:#e66eaa; background:#fff0f7; }
+    .card-body { padding:15px 15px 16px; }
+    .name-row { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+    .name-row h3 { margin:0; font-size:1.08rem; letter-spacing:-.025em; }
+    .age { color:var(--muted); font-size:.72rem; white-space:nowrap; }
+    .bio { min-height:42px; margin:8px 0 12px; color:var(--muted); font-size:.82rem; line-height:1.5; }
+    .tags { display:flex; flex-wrap:wrap; gap:6px; }
+    .tag { border-radius:8px; padding:5px 8px; color:var(--accent-dark); background:rgba(157,128,237,.11); font-size:.69rem; font-weight:750; }
+    .card-footer { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:14px; padding-top:11px; border-top:1px solid var(--line); }
+    .detail-btn { border:0; padding:5px 0; background:none; color:var(--accent-dark); font-size:.8rem; font-weight:850; }
+    .detail-btn:hover { text-decoration:underline; }
+    .mood { color:var(--muted); font-size:.72rem; }
+    .empty { display:none; grid-column:1/-1; padding:46px 16px; border:1px dashed var(--line); border-radius:20px; color:var(--muted); text-align:center; }
+    .empty strong { display:block; margin-bottom:5px; color:var(--text); }
+    .extras { display:grid; grid-template-columns:1.1fr .9fr; gap:16px; margin:34px 0 45px; }
+    .panel { padding:22px; border:1px solid var(--line); border-radius:22px; background:var(--surface); box-shadow:0 8px 24px rgba(94,75,145,.045); }
+    .panel h3 { margin:0 0 8px; font-size:1.13rem; }
+    .panel p { margin:0; color:var(--muted); line-height:1.6; font-size:.88rem; }
+    .random-result { min-height:24px; margin-top:12px !important; color:var(--accent-dark) !important; font-weight:800; }
+    .quote { display:flex; flex-direction:column; justify-content:center; background:linear-gradient(135deg,rgba(229,218,255,.8),rgba(221,241,255,.8)); }
+    body.dark .quote { background:linear-gradient(135deg,#393052,#293d54); }
+    .quote .big { font-size:2rem; color:var(--accent); line-height:1; margin-bottom:10px; }
+    footer { display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; padding:0 0 28px; color:var(--muted); font-size:.78rem; }
+    .modal-backdrop { position:fixed; inset:0; z-index:20; display:none; place-items:center; padding:18px; background:rgba(28,22,48,.48); backdrop-filter:blur(7px); }
+    .modal-backdrop.show { display:grid; }
+    .modal { position:relative; width:min(460px,100%); overflow:hidden; border:1px solid var(--line); border-radius:24px; background:var(--surface-solid); color:var(--text); box-shadow:0 24px 70px rgba(25,18,50,.3); animation:pop .18s ease-out; }
+    @keyframes pop { from { opacity:0; transform:translateY(9px) scale(.98); } to { opacity:1; transform:translateY(0) scale(1); } }
+    .modal .portrait { height:220px; }
+    .modal-content { padding:20px; }
+    .modal-content h2 { margin:0 0 5px; font-size:1.55rem; }
+    .modal-content p { color:var(--muted); line-height:1.65; }
+    .modal-close { position:absolute; z-index:3; right:12px; top:12px; width:38px; height:38px; border:1px solid rgba(255,255,255,.8); border-radius:50%; background:rgba(255,255,255,.8); color:#51466c; font-size:1.15rem; }
+    .toast { position:fixed; z-index:30; left:50%; bottom:22px; transform:translate(-50%,15px); opacity:0; pointer-events:none; padding:11px 16px; border-radius:99px; color:#fff; background:#554578; box-shadow:0 8px 25px #22194035; font-size:.84rem; font-weight:750; transition:.2s; }
+    .toast.show { opacity:1; transform:translate(-50%,0); }
+    @media (max-width:950px) { .grid { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+    @media (max-width:700px) { .grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; } .portrait { height:165px; } .avatar { width:125px; height:155px; } .extras { grid-template-columns:1fr; } .hero { border-radius:24px; } }
+    @media (max-width:420px) { .page { width:calc(100% - 22px); } .topbar { padding:15px 0; } .brand { font-size:1rem; } .grid { gap:9px; } .card { border-radius:17px; } .portrait { height:145px; } .avatar { width:112px; height:140px; } .card-body { padding:12px; } .bio { font-size:.76rem; } .age { font-size:.65rem; } .name-row h3 { font-size:.98rem; } .tag { font-size:.63rem; } }
+    @media (prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior:auto !important; animation-duration:.01ms !important; transition-duration:.01ms !important; } }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark">♡</span><span>femboy garden</span></div>
+      <div class="top-actions">
+        <button class="soft-btn" id="favoritesOnly" type="button" aria-pressed="false">♡ Избранное</button>
+        <button class="icon-btn" id="themeToggle" type="button" aria-label="Переключить тему" title="Переключить тему">☾</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <span class="eyebrow">✿ маленький уголок милоты</span>
+        <h1>Femboy<br>Garden ♡</h1>
+        <p>Коллекция вымышленных персонажей, стильных образов и мягкого хаоса. Ищи любимчиков, открывай их анкеты и собирай свою коллекцию.</p>
+        <div class="hero-bottom">
+          <button class="primary-btn" id="jumpToGallery" type="button">Смотреть галерею ↓</button>
+          <span class="tiny-note">16 персонажей · все вымышленные · 18+</span>
+        </div>
+      </section>
+
+      <section id="gallery" aria-labelledby="galleryTitle">
+        <div class="section-head">
+          <div><h2 id="galleryTitle">Наши мальчики ♡</h2><p>У каждого свой характер, стиль и маленькая история.</p></div>
+          <span class="count" id="countLabel">16 персонажей</span>
+        </div>
+        <div class="toolbar">
+          <label class="search-wrap"><span>⌕</span><input class="search" id="searchInput" type="search" placeholder="Найти по имени или стилю..." autocomplete="off" aria-label="Поиск персонажей"></label>
+          <div class="filters" role="group" aria-label="Фильтр по стилю">
+            <button class="filter active" data-filter="all" type="button">Все</button>
+            <button class="filter" data-filter="soft" type="button">Soft</button>
+            <button class="filter" data-filter="goth" type="button">Goth</button>
+            <button class="filter" data-filter="gyaru" type="button">Gyaru</button>
+            <button class="filter" data-filter="casual" type="button">Casual</button>
+          </div>
+        </div>
+        <div class="grid" id="characterGrid" aria-live="polite">
+          <div class="empty" id="emptyState"><strong>Никого не нашли...</strong>Попробуй другое имя или фильтр ♡</div>
+        </div>
+      </section>
+
+      <section class="extras" aria-label="Дополнительные интерактивы">
+        <div class="panel">
+          <h3>Кто тебе выпадет? ✧</h3>
+          <p>Нажми на кнопку, и сад выберет случайного персонажа из всей коллекции.</p>
+          <button class="primary-btn" id="randomButton" type="button" style="margin-top:14px">Выбрать случайного</button>
+          <p class="random-result" id="randomResult" aria-live="polite"></p>
+        </div>
+        <div class="panel quote">
+          <span class="big">“</span>
+          <h3>Будь собой, окда?</h3>
+          <p>Здесь можно любить бантики, чёрные ногти, пастельные свитера и вообще любой стиль. Главное — чтобы он нравился тебе.</p>
+        </div>
+      </section>
+    </main>
+
+    <footer><span>♡ Femboy Garden — фанатская вымышленная галерея</span><span>Сделано с заботой и CSS ✿</span></footer>
+  </div>
+
+  <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalName">
+    <article class="modal" id="modalCard">
+      <button class="modal-close" id="modalClose" type="button" aria-label="Закрыть">×</button>
+      <div class="portrait" id="modalPortrait"></div>
+      <div class="modal-content">
+        <h2 id="modalName"></h2>
+        <div class="age" id="modalAge"></div>
+        <p id="modalBio"></p>
+        <div class="tags" id="modalTags"></div>
+      </div>
+    </article>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    'use strict';
+
+    const characters = [
+      {id:1,name:'Аки',age:19,style:'soft',label:'Soft boy',mood:'♡ мечтатель',bio:'Тихий романтик, который обожает лавандовые свитера, клубничное молоко и рисовать звёзды на полях тетрадей.',tags:['пастель','рисование','котики'],hair:'#b9a2ef',accent:'#d8caff',skin:'#f5d8cb',shirt:'#b7d6f4',eyes:'#66588f'},
+      {id:2,name:'Рэн',age:20,style:'goth',label:'Soft goth',mood:'✦ загадочный',bio:'Носит чёрные ленты и серебряные украшения. На самом деле очень заботливый и собирает плюшевых летучих мышек.',tags:['готика','серебро','музыка'],hair:'#302d49',accent:'#9e8abc',skin:'#edcdbf',shirt:'#514a70',eyes:'#8a9ed1'},
+      {id:3,name:'Юки',age:18,style:'gyaru',label:'Gyaru',mood:'★ солнечный',bio:'Энергичный модник с яркими заколками. Любит караоке, блёстки и фотографировать каждый красивый десерт.',tags:['gyaru','яркие цвета','караоке'],hair:'#edbd78',accent:'#f5a8ca',skin:'#efc6a8',shirt:'#f1a9ce',eyes:'#6d8d98'},
+      {id:4,name:'Сора',age:21,style:'casual',label:'Casual',mood:'☁ спокойный',bio:'Любит оверсайз-худи, прогулки после дождя и старые фотоаппараты. Всегда носит с собой наушники.',tags:['оверсайз','фото','дождь'],hair:'#7698b7',accent:'#b5d9ee',skin:'#f2d4c4',shirt:'#9bb8dc',eyes:'#597f9d'},
+      {id:5,name:'Мика',age:19,style:'soft',label:'Pastel prince',mood:'୨ৎ нежный',bio:'Коллекционирует заколки в форме сердечек и печёт печенье. Его любимые цвета — розовый и голубой.',tags:['бантики','выпечка','милота'],hair:'#e6a9c8',accent:'#f8d4e6',skin:'#f4d9cc',shirt:'#b8cff5',eyes:'#8c729f'},
+      {id:6,name:'Хару',age:22,style:'casual',label:'Cozy boy',mood:'☕ уютный',bio:'Обожает кафе, книги и тёплые кардиганы. Может часами рассказывать о любимых музыкальных группах.',tags:['кофе','книги','кардиганы'],hair:'#9a775e',accent:'#d9b58d',skin:'#e9c5ad',shirt:'#c6b1a2',eyes:'#668778'},
+      {id:7,name:'Кай',age:20,style:'goth',label:'Dark cute',mood:'☾ артистичный',bio:'Сочетает тёмную одежду с милыми аксессуарами. Рисует комиксы и мечтает о собственной выставке.',tags:['чёрный','комиксы','арт'],hair:'#38344f',accent:'#b18ac7',skin:'#f0d1c5',shirt:'#66567e',eyes:'#8f82b8'},
+      {id:8,name:'Нацу',age:18,style:'gyaru',label:'Pop style',mood:'♪ весёлый',bio:'Любит цветные носки, необычные сумки и танцы. С ним даже обычный поход в магазин превращается в приключение.',tags:['поп-стиль','танцы','цвета'],hair:'#e8a76c',accent:'#8fc9ef',skin:'#eac2a5',shirt:'#f2b9c9',eyes:'#6687a7'},
+      {id:9,name:'Рику',age:21,style:'casual',label:'Streetwear',mood:'⚡ уверенный',bio:'Собирает образы в уличном стиле, катается на скейте и знает кучу интересных музыкальных новинок.',tags:['streetwear','скейт','музыка'],hair:'#5b667e',accent:'#8ea5c4',skin:'#e8c3ad',shirt:'#7388a9',eyes:'#637c99'},
+      {id:10,name:'Хикари',age:19,style:'soft',label:'Fairy core',mood:'✿ мечтательный',bio:'Любит цветочные принты, маленькие блокноты и прогулки в парке. Уверен, что в каждом дне есть что-то красивое.',tags:['цветы','fairycore','дневник'],hair:'#e6c2a0',accent:'#c6e4cf',skin:'#f3d9c9',shirt:'#b8d9c4',eyes:'#829d85'},
+      {id:11,name:'Аой',age:20,style:'goth',label:'Elegant goth',mood:'♠ элегантный',bio:'Предпочитает строгие силуэты, высокие воротники и аккуратные аксессуары. В свободное время играет на пианино.',tags:['элегантность','пианино','монохром'],hair:'#4c5269',accent:'#9aa7c7',skin:'#f0d3c5',shirt:'#777f9c',eyes:'#6f84b2'},
+      {id:12,name:'Тома',age:18,style:'soft',label:'Cute casual',mood:'૮₍ ˶ᵔ ᵕ ᵔ˶ ₎ა добрый',bio:'Дружелюбный и немного рассеянный. Любит плюшевые игрушки, настольные игры и помогать друзьям.',tags:['плюшевые','игры','дружба'],hair:'#c99078',accent:'#f0c2ae',skin:'#f2d2c1',shirt:'#d3b8ec',eyes:'#8b6b83'},
+      {id:13,name:'Лео',age:22,style:'gyaru',label:'Fashion boy',mood:'✧ яркий',bio:'Следит за модными журналами и смело экспериментирует с аксессуарами. Его девиз — скучных образов не бывает.',tags:['мода','аксессуары','эксперименты'],hair:'#d9a45f',accent:'#ef9dbd',skin:'#e8bd9f',shirt:'#e49cbe',eyes:'#7189a0'},
+      {id:14,name:'Элиас',age:21,style:'goth',label:'Victorian',mood:'✦ утончённый',bio:'Любит винтажные детали, кружевные манжеты и атмосферные истории. По выходным посещает книжные магазины.',tags:['винтаж','кружево','книги'],hair:'#56495b',accent:'#ad8eaa',skin:'#efd0c0',shirt:'#82718b',eyes:'#8e7898'},
+      {id:15,name:'Сэй',age:19,style:'casual',label:'Sporty cute',mood:'☀ активный',bio:'Носит удобные спортивные куртки и милые брелоки. Любит бадминтон, лимонад и долгие разговоры.',tags:['спорт','брелоки','лимонад'],hair:'#9b8068',accent:'#a7c6e8',skin:'#ecc8b0',shirt:'#9fb8dc',eyes:'#6c8a9a'},
+      {id:16,name:'Мин',age:20,style:'soft',label:'Dreamy',mood:'☁ тихоня',bio:'Сочиняет короткие мелодии, выращивает комнатные растения и выбирает самые пушистые шарфы.',tags:['музыка','растения','уют'],hair:'#9eb7b0',accent:'#c7e0d5',skin:'#f1d5c6',shirt:'#b8d6cb',eyes:'#6d9385'}
+    ];
+
+    const grid = document.getElementById('characterGrid');
+    const emptyState = document.getElementById('emptyState');
+    const searchInput = document.getElementById('searchInput');
+    const countLabel = document.getElementById('countLabel');
+    const favoritesOnly = document.getElementById('favoritesOnly');
+    const modalBackdrop = document.getElementById('modalBackdrop');
+    const toast = document.getElementById('toast');
+    let currentFilter = 'all';
+    let showFavorites = false;
+    let toastTimer;
+
+    let favorites = new Set();
+    try {
+      const saved = JSON.parse(localStorage.getItem('femboyGardenFavorites') || '[]');
+      if (Array.isArray(saved)) favorites = new Set(saved.filter(id => Number.isInteger(id)));
+    } catch (error) {
+      favorites = new Set();
+    }
+
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+    }
+
+    function avatarSvg(person) {
+      const hair = person.hair;
+      const skin = person.skin;
+      const shirt = person.shirt;
+      const eyes = person.eyes;
+      return `<svg class="avatar" viewBox="0 0 140 170" role="img" aria-label="Иллюстрация персонажа ${escapeHtml(person.name)}" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="70" cy="160" rx="43" ry="7" fill="#554878" opacity=".12"/>
+        <path d="M27 169 Q29 119 49 114 L91 114 Q111 120 113 169Z" fill="${shirt}"/>
+        <path d="M56 111 L70 132 L84 111 L91 116 L79 143 L70 151 L61 143 L49 116Z" fill="#fff" opacity=".85"/>
+        <rect x="61" y="96" width="18" height="25" rx="8" fill="${skin}"/>
+        <path d="M36 62 Q33 17 72 16 Q111 17 106 68 L102 104 Q94 117 88 113 L49 113 Q34 100 36 62Z" fill="${hair}"/>
+        <ellipse cx="70" cy="70" rx="31" ry="39" fill="${skin}"/>
+        <path d="M39 66 Q34 27 69 20 Q104 18 104 61 Q91 45 82 39 Q65 56 39 57Z" fill="${hair}"/>
+        <path d="M42 61 Q29 80 43 110 Q29 105 27 83 Q26 53 43 43Z" fill="${hair}"/>
+        <path d="M98 59 Q116 83 100 111 Q116 104 116 79 Q114 52 99 43Z" fill="${hair}"/>
+        <path d="M54 72 Q60 67 65 72" fill="none" stroke="#725b62" stroke-width="2" stroke-linecap="round"/>
+        <path d="M76 72 Q82 67 87 72" fill="none" stroke="#725b62" stroke-width="2" stroke-linecap="round"/>
+        <ellipse cx="60" cy="78" rx="3.3" ry="4.2" fill="${eyes}"/><ellipse cx="81" cy="78" rx="3.3" ry="4.2" fill="${eyes}"/>
+        <circle cx="61" cy="77" r="1.1" fill="#fff"/><circle cx="82" cy="77" r="1.1" fill="#fff"/>
+        <path d="M66 91 Q70 95 75 91" fill="none" stroke="#be7f83" stroke-width="1.8" stroke-linecap="round"/>
+        <ellipse cx="48" cy="88" rx="6" ry="3" fill="#ed9d9d" opacity=".26"/><ellipse cx="92" cy="88" rx="6" ry="3" fill="#ed9d9d" opacity=".26"/>
+        <path d="M39 58 Q50 29 73 29 Q93 28 102 56 Q88 50 81 42 Q66 57 39 58Z" fill="${hair}"/>
+        <path d="M88 28 Q101 22 106 34 Q99 38 91 36Z" fill="${person.accent}"/>
+        <path d="M43 122 Q70 136 97 122" fill="none" stroke="#fff" stroke-width="2" opacity=".4"/>
+      </svg>`;
+    }
+
+    function portraitMarkup(person) {
+      return `<div class="portrait" style="--portrait-bg:linear-gradient(135deg, ${person.accent}, ${person.shirt} 58%, #f5e5f4)">${avatarSvg(person)}</div>`;
+    }
+
+    function saveFavorites() {
+      try { localStorage.setItem('femboyGardenFavorites', JSON.stringify([...favorites])); }
+      catch (error) { showToast('Не удалось сохранить избранное в этом браузере'); }
+    }
+
+    function getVisibleCharacters() {
+      const query = searchInput.value.trim().toLocaleLowerCase('ru');
+      return characters.filter(person => {
+        const matchesFilter = currentFilter === 'all' || person.style === currentFilter;
+        const matchesFavorite = !showFavorites || favorites.has(person.id);
+        const searchable = [person.name, person.label, person.bio, person.mood, ...person.tags].join(' ').toLocaleLowerCase('ru');
+        return matchesFilter && matchesFavorite && (!query || searchable.includes(query));
+      });
+    }
+
+    function render() {
+      const visible = getVisibleCharacters();
+      grid.querySelectorAll('.card').forEach(card => card.remove());
+      visible.forEach(person => {
+        const card = document.createElement('article');
+        card.className = 'card';
+        card.innerHTML = `${portraitMarkup(person)}
+          <button class="favorite ${favorites.has(person.id) ? 'on' : ''}" type="button" data-favorite="${person.id}" aria-label="${favorites.has(person.id) ? 'Убрать из' : 'Добавить в'} избранное" aria-pressed="${favorites.has(person.id)}">${favorites.has(person.id) ? '♥' : '♡'}</button>
+          <div class="card-body">
+            <div class="name-row"><h3>${escapeHtml(person.name)}</h3><span class="age">${person.age} лет</span></div>
+            <p class="bio">${escapeHtml(person.bio)}</p>
+            <div class="tags"><span class="tag">${escapeHtml(person.label)}</span><span class="tag">${escapeHtml(person.tags[0])}</span></div>
+            <div class="card-footer"><button class="detail-btn" type="button" data-detail="${person.id}">Открыть анкету →</button><span class="mood">${escapeHtml(person.mood)}</span></div>
+          </div>`;
+        grid.appendChild(card);
+      });
+      emptyState.style.display = visible.length ? 'none' : 'block';
+      countLabel.textContent = `${visible.length} ${visible.length === 1 ? 'персонаж' : visible.length < 5 ? 'персонажа' : 'персонажей'}`;
+      favoritesOnly.setAttribute('aria-pressed', String(showFavorites));
+      favoritesOnly.textContent = showFavorites ? '♥ Избранное' : '♡ Избранное';
+    }
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 1900);
+    }
+
+    function toggleFavorite(id) {
+      if (favorites.has(id)) {
+        favorites.delete(id);
+        showToast('Убрали из избранного');
+      } else {
+        favorites.add(id);
+        showToast('Добавлено в избранное ♡');
+      }
+      saveFavorites();
+      render();
+    }
+
+    function openModal(id) {
+      const person = characters.find(item => item.id === id);
+      if (!person) return;
+      document.getElementById('modalPortrait').innerHTML = portraitMarkup(person).replace('class="portrait"', 'class="portrait"');
+      document.getElementById('modalName').textContent = person.name;
+      document.getElementById('modalAge').textContent = `${person.age} лет · ${person.label}`;
+      document.getElementById('modalBio').textContent = person.bio;
+      document.getElementById('modalTags').innerHTML = person.tags.map(tag => `<span class="tag">${escapeHtml(tag)}</span>`).join('');
+      modalBackdrop.classList.add('show');
+      document.getElementById('modalClose').focus();
+    }
+
+    function closeModal() {
+      modalBackdrop.classList.remove('show');
+    }
+
+    grid.addEventListener('click', event => {
+      const favoriteButton = event.target.closest('[data-favorite]');
+      const detailButton = event.target.closest('[data-detail]');
+      if (favoriteButton) toggleFavorite(Number(favoriteButton.dataset.favorite));
+      if (detailButton) openModal(Number(detailButton.dataset.detail));
+    });
+
+    searchInput.addEventListener('input', render);
+    document.querySelectorAll('[data-filter]').forEach(button => {
+      button.addEventListener('click', () => {
+        currentFilter = button.dataset.filter;
+        document.querySelectorAll('[data-filter]').forEach(item => item.classList.toggle('active', item === button));
+        render();
+      });
+    });
+
+    favoritesOnly.addEventListener('click', () => { showFavorites = !showFavorites; render(); });
+    document.getElementById('themeToggle').addEventListener('click', () => {
+      document.body.classList.toggle('dark');
+      const dark = document.body.classList.contains('dark');
+      document.getElementById('themeToggle').textContent = dark ? '☀' : '☾';
+      document.getElementById('themeToggle').setAttribute('aria-label', dark ? 'Включить светлую тему' : 'Включить тёмную тему');
+    });
+    document.getElementById('jumpToGallery').addEventListener('click', () => document.getElementById('gallery').scrollIntoView({behavior:'smooth'}));
+    document.getElementById('randomButton').addEventListener('click', () => {
+      const person = characters[Math.floor(Math.random() * characters.length)];
+      document.getElementById('randomResult').textContent = `Тебе выпал ${person.name} — ${person.label}!`;
+      openModal(person.id);
+    });
+    document.getElementById('modalClose').addEventListener('click', closeModal);
+    modalBackdrop.addEventListener('click', event => { if (event.target === modalBackdrop) closeModal(); });
+    document.addEventListener('keydown', event => { if (event.key === 'Escape' && modalBackdrop.classList.contains('show')) closeModal(); });
+
+    render();
+  </script>
+</body>
+</html>
